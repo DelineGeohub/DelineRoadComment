@@ -243,6 +243,63 @@
       const commentsUrl =
         "https://services1.arcgis.com/OAsihu89uae6w8NX/arcgis/rest/services/Road_Comments/FeatureServer/0";
 
+      const roadsUrl =
+        "https://services1.arcgis.com/OAsihu89uae6w8NX/arcgis/rest/services/Community_Road/FeatureServer/0";
+
+      const roadsLayer = new FeatureLayer({
+        url: roadsUrl,
+        title: "Proposed Community Road Names",
+        outFields: ["ROADNAME", "Name_Dene", "RoadLength"],
+        popupEnabled: false,
+        renderer: {
+          type: "simple",
+          symbol: {
+            type: "cim",
+            data: {
+              type: "CIMSymbolReference",
+              symbol: {
+                type: "CIMLineSymbol",
+                symbolLayers: [
+                  {
+                    type: "CIMSolidStroke",
+                    enable: true,
+                    color: [79, 56, 40, 255],
+                    width: 7
+                  },
+                  {
+                    type: "CIMSolidStroke",
+                    enable: true,
+                    color: [229, 190, 119, 255],
+                    width: 4
+                  }
+                ]
+              }
+            }
+          }
+        },
+        labelingInfo: [{
+          labelExpressionInfo: {
+            expression:
+              "var dene = DefaultValue($feature.Name_Dene, ''); " +
+              "var english = DefaultValue($feature.ROADNAME, ''); " +
+              "return When(IsEmpty(dene), english, IsEmpty(english), dene, " +
+              "dene + TextFormatting.NewLine + english);"
+          },
+          labelPlacement: "center-along",
+          symbol: {
+            type: "text",
+            color: [58, 45, 31, 255],
+            haloColor: [255, 255, 255, 255],
+            haloSize: 2,
+            font: {
+              family: "Arial",
+              size: 11,
+              weight: "bold"
+            }
+          }
+        }]
+      });
+
       const commentsLayer = new FeatureLayer({
         url: commentsUrl,
         outFields: ["Comments"],
@@ -251,7 +308,7 @@
 
       const map = new Map({
         basemap: "osm",
-        layers: [commentsLayer]
+        layers: [roadsLayer, commentsLayer]
       });
 
       const view = new MapView({
